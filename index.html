@@ -1251,11 +1251,78 @@
                 track.scrollTo({ left: track.scrollLeft + (c.left + c.width / 2) - (t.left + t.width / 2), behavior: instant || lessMotion ? "auto" : "smooth" });
             }
 
-            prevBtn.addEventListener("click", function () { goToCard(getCurrentIndex() - 1); });
-            nextBtn.addEventListener("click", function () { goToCard(getCurrentIndex() + 1); });
+            prevBtn.addEventListener("click", function () { stopAuto(); goToCard(getCurrentIndex() - 1); });
+            nextBtn.addEventListener("click", function () { stopAuto(); goToCard(getCurrentIndex() + 1); });
+
+            // Automatic movement: the film plays once to its end, the other cards stay CARD_MS each.
+            // It waits while someone points at, touches or tabs into the carousel, or cannot see it,
+            // and stops for good once the visitor changes card. It never starts with reduced motion.
+            var CARD_MS = 7000;
+            var STUCK_MS = 10000;     // move on if the film cannot play
+            var carousel = document.querySelector(".hero-carousel");
+            var film = track.querySelector("video[data-restart]");
+            var canHover = window.matchMedia("(hover: hover)").matches;
+            var auto = !lessMotion;
+            var autoGlide = false;    // the current card change was started by the timer, not the visitor
+            var touching = false;
+            var inView = true;
+            var activeIndex = firstRealIndex;
+            var shown = 0;            // how long the current card has been showing, in ms
+            var stuck = 0;
+            var filmTime = -1;
+            var lastTick = performance.now();
+
+            function stopAuto() {
+                if (!auto) return;
+                auto = false;
+                clearInterval(autoTimer);
+                if (film) {
+                    film.loop = true;
+                    if (film.ended && !paused) playVideo(film);
+                }
+            }
+
+            function autoTick() {
+                var now = performance.now();
+                var step = Math.min(now - lastTick, 1000);
+                lastTick = now;
+                if (paused || document.hidden || !inView || touching ||
+                    (canHover && carousel.matches(":hover")) || carousel.querySelector(":focus-visible")) return;
+                shown += step;
+                if (shown < 0) return;    // still gliding to the next card
+                var done = shown >= CARD_MS;
+                if (film && allCards[activeIndex].contains(film)) {
+                    stuck = film.currentTime === filmTime ? stuck + step : 0;
+                    filmTime = film.currentTime;
+                    done = film.ended || stuck >= STUCK_MS;
+                }
+                if (!done) return;
+                shown = -3000;
+                stuck = 0;
+                autoGlide = true;
+                goToCard(activeIndex + 1);
+            }
+
+            var autoTimer = auto ? setInterval(autoTick, 250) : 0;
+            if (auto && film) film.loop = false;
+
+            track.addEventListener("touchstart", function () { touching = true; autoGlide = false; }, { passive: true });
+            ["touchend", "touchcancel"].forEach(function (type) {
+                track.addEventListener(type, function () { touching = false; });
+            });
+
+            if (auto && "IntersectionObserver" in window) {
+                new IntersectionObserver(function (entries) {
+                    inView = entries[entries.length - 1].isIntersecting;
+                    // Hold the film while it is out of view, so its ending is not missed
+                    if (!auto || !film || paused) return;
+                    if (!inView) film.pause(); else if (!film.ended) playVideo(film);
+                }, { threshold: 0.3 }).observe(carousel);
+            }
 
             function updateActiveState(allIndex) {
                 var realIndex = allIndex - 1;
+                if (allIndex !== activeIndex) { activeIndex = allIndex; shown = 0; stuck = 0; }
                 dots.forEach(function (dot, i) {
                     dot.classList.toggle("active", i === realIndex);
                 });
@@ -1280,6 +1347,9 @@
                     goToCard(firstRealIndex, true);
                     idx = firstRealIndex;
                 }
+                if (idx !== activeIndex) {
+                    if (autoGlide) autoGlide = false; else stopAuto();    // the visitor swiped or scrolled to another card
+                }
                 updateActiveState(idx);
             }
 
@@ -1291,6 +1361,7 @@
 
             dots.forEach(function (dot, i) {
                 dot.addEventListener("click", function () {
+                    stopAuto();
                     goToCard(i + 1);
                 });
             });
