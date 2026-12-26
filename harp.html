@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harp | Hardware and Software Platform | Champalimaud Foundation</title>
+    <meta name="description" content="Harp is an open-source standard for self-synchronizing, event-driven hardware for behavior and neuroscience experiments. Get started and browse the device family.">
+    <link rel="icon" type="image/svg+xml" href="assets/cf_logo_only.svg">
+    <link rel="icon" type="image/png" sizes="180x180" href="assets/icon.png">
+    <link rel="apple-touch-icon" href="assets/icon.png">
+    <!-- Preview for shared links. These need the full web address: change it here if the site moves. -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Harp | Hardware and Software Platform">
+    <meta property="og:description" content="Harp is an open-source standard for self-synchronizing, event-driven hardware for behavior and neuroscience experiments. Get started and browse the device family.">
+    <meta property="og:url" content="https://fchampalimaud.github.io/hwsw_site/harp.html">
+    <meta property="og:image" content="https://fchampalimaud.github.io/hwsw_site/assets/carrousel/card_harp_stack.jpg">
+    <meta property="og:image:width" content="1440">
+    <meta property="og:image:height" content="810">
+    <meta property="og:image:alt" content="A stack of Harp devices wired together, status LEDs lit">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="assets/harp/landing-animation.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Variables for a Light, Clean Theme, matches index.html */
+        :root {
+            --bg-color: #ffffff;
+            --surface-color: #f8fafc;
+            --primary-accent: #0f172a; /* Slate 900 */
+            --secondary-accent: #475569; /* Slate 600 */
+            --text-main: #0f172a;
+            --text-muted: #475569;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Navigation (same as index.html) */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .cf-logo { width: 24px; height: 24px; }
+
+        .logo-text {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .nav-links { display: flex; gap: 2rem; }
+
+        .nav-links a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover { color: var(--primary-accent); }
+
+        .nav-item { position: relative; display: flex; }
+
+        .nav-dropdown-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .nav-dropdown-trigger .caret {
+            line-height: 0;
+            font-size: 0.75rem;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-item:hover .nav-dropdown-trigger .caret,
+        .nav-item:focus-within .nav-dropdown-trigger .caret {
+            transform: rotate(180deg);
+        }
+
+        .nav-dropdown {
+            position: absolute;
+            top: calc(100% + 1.25rem);
+            left: 50%;
+            transform: translate(-50%, 8px);
+            display: flex;
+            gap: 2.5rem;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1), 0 0 0 1px rgba(0,0,0,0.03);
+            padding: 0.75rem 1.5rem;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+        }
+
+        .nav-item:hover .nav-dropdown,
+        .nav-item:focus-within .nav-dropdown {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translate(-50%, 0);
+        }
+
+        /* Keeps the menu open while the pointer crosses the gap below the link */
+        .nav-dropdown::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 100%;
+            height: 1.35rem;
+        }
+
+        .nav-dropdown-col { white-space: nowrap; }
+
+        .nav-dropdown-col h4 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--primary-accent);
+            margin-bottom: 0.9rem;
+        }
+
+        .nav-dropdown-col a {
+            position: relative;
+            display: block;
+            width: fit-content; margin: 0 auto;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.4rem 0;
+            transition: color 0.3s ease;
+        }
+
+        .nav-dropdown-col a::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 2px;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-accent), var(--secondary-accent));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.35s ease;
+        }
+
+        .nav-dropdown-col a:hover { color: var(--primary-accent); }
+        .nav-dropdown-col a:hover::after { transform: scaleX(1); }
+
+        .nav-dropdown-col a.current { color: var(--primary-accent); }
+        .nav-dropdown-col a.current::after { transform: scaleX(1); }
+
+        /* Sections */
+        section {
+            padding: 6rem 5%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 4rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .about-text {
+            max-width: 1200px;
+            margin: 0 auto 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            text-align: left;
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            background: #ffffff;
+            padding: 3rem;
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        }
+
+        .about-text strong { color: var(--text-main); }
+
+        /* About Harp intro: text beside the Harp landing animation */
+        .harp-intro {
+            max-width: 1200px;
+            margin: 0 auto 3rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 2rem;
+            align-items: stretch;
+        }
+
+        .harp-intro .about-text { margin: 0; }
+
+        .harp-animation-card {
+            background: #ffffff;
+            border: 1px solid rgba(0,0,0,0.05);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            padding: 1.75rem;
+            display: grid;
+            align-content: center;
+        }
+
+        /* Side by side with the text: compact enough to match its height */
+        @media (min-width: 1181px) {
+            .harp-animation-card .landing-animation {
+                width: 100%;
+                max-width: 510px;
+                margin: 0 auto;
+            }
+            .harp-animation-card .landing-animation-pause {
+                position: absolute;
+                right: 0;
+                bottom: 0;
+                margin: 0;
+            }
+        }
+
+        .harp-animation-card .landing-animation-steps {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1024px) {
+            .harp-intro { grid-template-columns: 1fr; }
+            .harp-animation-card .landing-animation { width: 100%; max-width: 620px; margin: 0 auto; }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.75rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, var(--primary-accent), var(--secondary-accent));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background: #f8fafc;
+            border-color: rgba(0,0,0,0.1);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.06);
+        }
+
+        .card:hover::before { transform: scaleX(1); }
+
+        .card .step-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--secondary-accent);
+            letter-spacing: 0.1em;
+            margin-bottom: 0.6rem;
+            display: block;
+        }
+
+        .card h3 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            color: var(--primary-accent);
+        }
+
+        .card p { color: var(--text-muted); font-size: 0.93rem; }
+
+        .card p a {
+            color: var(--primary-accent);
+            font-weight: 600;
+            text-underline-offset: 2px;
+        }
+
+        .external-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.9rem;
+            margin-top: 2.5rem;
+        }
+
+        .external-links a {
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-align: center;
+            text-decoration: none;
+            color: #ffffff;
+            background: var(--primary-accent);
+            border: 1px solid var(--primary-accent);
+            border-radius: 999px;
+            padding: 0.75rem 1.35rem;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.15);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+
+        .external-links a:hover {
+            transform: translateY(-2px);
+            background: #2563eb;
+            border-color: #2563eb;
+            box-shadow: 0 10px 22px rgba(37, 99, 235, 0.25);
+        }
+
+        .external-links a:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+
+        @media (max-width: 600px) {
+            .external-links { flex-direction: column; }
+        }
+
+        /* "Harp devices" button: stays at the bottom of the window until its own
+           place below the links is reached, then scrolls away with the page */
+        #harp-standard { padding-bottom: 2rem; }
+
+        .devices-cue {
+            position: sticky;
+            bottom: 0;
+            z-index: 5;
+            display: flex;
+            justify-content: center;
+            margin: 0 -5.5556%;
+            padding: 3.25rem 0 1.25rem;
+            pointer-events: none;
+        }
+
+        /* White fade behind the button, only while it floats over the text */
+        .devices-cue::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(to top, #ffffff 45%, rgba(255, 255, 255, 0));
+            transition: opacity 0.3s ease;
+        }
+        .devices-cue.settled::before { opacity: 0; }
+
+        .devices-cue a {
+            pointer-events: auto;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-decoration: none;
+            color: #ffffff;
+            background: #2563eb;
+            border-radius: 999px;
+            padding: 0.7rem 1.35rem;
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.3);
+            transition: background 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .devices-cue a:hover { background: #1d4ed8; box-shadow: 0 12px 28px rgba(37, 99, 235, 0.4); }
+        .devices-cue .arrow { display: inline-block; margin-left: 0.35rem; }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .devices-cue .arrow { animation: cue-arrow 1.8s ease-in-out infinite; }
+        }
+
+        @keyframes cue-arrow {
+            0%, 100% { transform: translateY(-1px); }
+            50% { transform: translateY(3px); }
+        }
+
+        section:focus { outline: none; }
+
+        .devices-cue a:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+
+        /* Devices gallery */
+        .harp-device-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(max(260px, 30%), 1fr));
+            gap: 1.75rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .harp-device-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .harp-device-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.07);
+        }
+
+        .harp-device-thumb {
+            height: 160px;
+            background: var(--surface-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .harp-device-thumb img { max-width: 85%; max-height: 85%; object-fit: contain; }
+        .harp-device-thumb-fallback { font-size: 2rem; color: var(--secondary-accent); }
+
+        .harp-device-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; flex: 1; }
+
+        .harp-device-body h3 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.05rem;
+            color: var(--primary-accent);
+        }
+
+        .harp-device-body p { color: var(--text-muted); font-size: 0.97rem; }
+
+        .harp-device-card {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .harp-device-card:focus-visible {
+            outline: 2px solid var(--secondary-accent);
+            outline-offset: 3px;
+        }
+
+        .harp-device-body .harp-device-more {
+            margin-top: auto;
+            padding-top: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--secondary-accent);
+        }
+
+        /* Animation Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Visitors who ask their device for less motion see everything in place */
+        @media (prefers-reduced-motion: reduce) {
+            .reveal { opacity: 1; transform: none; transition: none; }
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 5%;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(to top, rgba(248, 250, 252, 1), transparent);
+        }
+
+        footer a { color: var(--text-muted); }
+        footer a:hover { color: var(--primary-accent); }
+
+        @media (max-width: 768px) {
+            .about-text { padding: 2rem 1.75rem; }
+            .nav-links { display: none; }
+        }
+    </style>
+    <link rel="stylesheet" href="assets/css/menu.css?v=1">
+    <noscript><style>.reveal { opacity: 1; transform: none; }</style></noscript>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="index.html" class="brand-container">
+            <img class="cf-logo" src="assets/cf_logo_only.svg" alt="Champalimaud Foundation logo">
+            <span class="logo-text">Hardware and Software Platform</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+            <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="icon-open" d="M2 5h18M2 11h18M2 17h18"/><path class="icon-close" d="M4 4l14 14M18 4L4 18"/></svg>
+        </button>
+        <div class="nav-links" id="nav-links">
+            <div class="nav-item">
+                <a href="harp.html" class="nav-dropdown-trigger" aria-haspopup="true">Harp <span class="caret" aria-hidden="true">▾</span></a>
+                <div class="nav-dropdown">
+                    <div class="nav-dropdown-col">
+                        <a href="harp.html#harp-standard">Harp Standard</a>
+                        <a href="harp.html#devices">Harp Devices</a>
+                    </div>
+                </div>
+            </div>
+            <a href="https://fchampalimaud.github.io/hwsw_docs/" target="_blank" rel="noopener">Docs</a>
+            <a href="index.html#about-us">About</a>
+            <a href="index.html#contact">Contact</a>
+        </div>
+    </nav>
+
+    <!-- About Harp -->
+    <section id="harp-standard">
+        <h1 class="section-title reveal">Harp Standard</h1>
+        <div class="harp-intro">
+        <div class="about-text reveal">
+            <p>Harp is an open-source standard for experimental hardware. Every Harp device speaks the same lightweight binary protocol, whatever it measures or controls. Commands and events are <strong>timestamped in hardware</strong> and reach the computer over USB with about one millisecond of latency.</p>
+            <p>All devices also share one clock signal and keep synchronizing to it, with a precision of tens of microseconds. Your data streams are aligned <strong>as they are acquired</strong>, so there are no sync pulses to match afterwards, even as you add more devices.</p>
+            <p>Harp was created by a group of scientists and engineers at the Champalimaud Foundation sharing a vision of the critical importance of standardization in neuroscientific experimentation. The Harp core team has since expanded to include members of the Open Ephys Production Site, the Sainsbury Wellcome Centre, NeuroGEARS, and the Allen Institute for Neural Dynamics.</p>
+        </div>
+        <div class="harp-animation-card reveal">
+            <div class="landing-animation">
+            <input type="checkbox" id="landing-animation-pause" class="landing-animation-toggle">
+            <svg class="hc" viewBox="0 0 480 410" role="img" aria-labelledby="hc-title hc-desc"><title id="hc-title">Harp devices reporting to the host on one clock</title><desc id="hc-desc">A host computer running Bonsai or Python first reads register 0, WhoAmI, from three devices: Behavior answers 1216, Sound Card 1280 and Load Cells 1232. Then the Load Cells send an event from register 33 every millisecond, drawing a force trace. The Behavior sends an event from register 32 on each poke, at 12.003 and 12.007 seconds. The host writes register 32 of the Sound Card to play a sound, which starts at 12.005 seconds. A Clock Synchronizer sends one clock signal to every device at the same instant, so all their messages land on one timeline.</desc><path class="hc-clockline" d="M32 26.0H14V328.0M14 122.0H32M14 225.0H32M14 328.0H32"/><rect class="hc-box" x="32" y="8" width="154" height="36" rx="8"/><g class="hc-icon"><circle cx="49" cy="26.0" r="7.5"/><path d="M49 21.5v4.5l3 2.2"/></g><text class="hc-label hc-small-label" x="64" y="30.5">Clock Synchronizer</text><rect class="hc-panel" x="240" y="8" width="230" height="394.0" rx="10"/><g class="hc-icon"><rect x="250" y="23" width="16" height="11" rx="1.5"/><path d="M254 38h8M258 34v4"/></g><text class="hc-label" x="272" y="35">Host: Bonsai or Python</text><text class="hc-muted" x="213" y="106" text-anchor="middle">USB</text><path class="hc-cable" d="M186 122.0H240"/><path class="hc-row" d="M250 122.0H460"/><path class="hc-cable" d="M186 225.0H240"/><path class="hc-row" d="M250 225.0H460"/><path class="hc-cable" d="M186 328.0H240"/><path class="hc-row" d="M250 328.0H460"/><path class="hc-axis" d="M262 374.0H452M262 370.0v8M357 370.0v8M452 370.0v8"/><text class="hc-muted" x="262" y="392" text-anchor="start">12.000 s</text><text class="hc-muted" x="357" y="392" text-anchor="middle">12.005 s</text><text class="hc-muted" x="452" y="392" text-anchor="end">12.010 s</text><path class="hc-cable" d="M54 88.0V97.0"/><circle class="hc-periph" cx="54" cy="73.0" r="15"/><circle class="hc-flash" style="animation-name:hc-k4" cx="54" cy="73.0" r="15"/><g class="hc-icon"><circle cx="54" cy="73.0" r="8"/><circle class="hc-solid" cx="54" cy="73.0" r="2.5"/></g><text class="hc-periph-label" x="88" y="77">Poke event</text><text class="hc-periph-label hc-periph-label-on" x="88" y="77" style="animation-name:hc-k1">Poke event</text><rect class="hc-box" x="32" y="97.0" width="154" height="50" rx="8"/><circle class="hc-tick" cx="32" cy="122.0" r="3.5"/><text class="hc-label" x="44" y="120">Behavior</text><text class="hc-muted" style="animation-name:hc-k5" x="44" y="137.0">WhoAmI 1216</text><path class="hc-cable" d="M54 191.0V200.0"/><circle class="hc-periph" cx="54" cy="176.0" r="15"/><circle class="hc-flash" style="animation-name:hc-k6" cx="54" cy="176.0" r="15"/><g class="hc-icon"><path d="M46 172.0h4l5-5v18l-5-5h-4z"/><path d="M58 172.0a6 6 0 0 1 0 8"/></g><path class="hc-waves" style="animation-name:hc-k7" d="M61 168.0a11 11 0 0 1 0 16M64 164.0a16 16 0 0 1 0 24"/><text class="hc-periph-label" x="88" y="180">Play sound</text><text class="hc-periph-label hc-periph-label-on" x="88" y="180" style="animation-name:hc-k2">Play sound</text><rect class="hc-box" x="32" y="200.0" width="154" height="50" rx="8"/><circle class="hc-tick" cx="32" cy="225.0" r="3.5"/><text class="hc-label" x="44" y="223">Sound Card</text><text class="hc-muted" style="animation-name:hc-k8" x="44" y="240.0">WhoAmI 1280</text><path class="hc-cable" d="M54 294.0V303.0"/><circle class="hc-periph" cx="54" cy="279.0" r="15"/><circle class="hc-flash" style="animation-name:hc-k9" cx="54" cy="279.0" r="15"/><g class="hc-icon"><rect x="44" y="280.0" width="20" height="6" rx="1.5"/><path d="M54 269.0v8M51 274.0l3 3 3-3"/></g><text class="hc-periph-label" x="88" y="283">Load cell acquisition</text><text class="hc-periph-label hc-periph-label-on" x="88" y="283" style="animation-name:hc-k3">Load cell acquisition</text><rect class="hc-box" x="32" y="303.0" width="154" height="50" rx="8"/><circle class="hc-tick" cx="32" cy="328.0" r="3.5"/><text class="hc-label" x="44" y="326">Load Cells</text><text class="hc-muted" style="animation-name:hc-k10" x="44" y="343.0">WhoAmI 1232</text><path class="hc-trace" style="animation-name:hc-k11" d="M262 326.3C265.2 326.8 274.7 330.3 281 329.4"/><path class="hc-trace" style="animation-name:hc-k12" d="M281 329.4C287.3 328.4 293.7 325.3 300 320.5"/><path class="hc-trace" style="animation-name:hc-k13" d="M300 320.5C306.3 315.8 312.7 302.5 319 300.8"/><path class="hc-trace" style="animation-name:hc-k14" d="M319 300.8C325.3 299.1 331.7 307.3 338 310.3"/><path class="hc-trace" style="animation-name:hc-k15" d="M338 310.3C344.3 313.4 350.7 317.0 357 319.2"/><path class="hc-trace" style="animation-name:hc-k16" d="M357 319.2C363.3 321.3 369.7 326.6 376 323.2"/><path class="hc-trace" style="animation-name:hc-k17" d="M376 323.2C382.3 319.8 388.7 301.1 395 298.8"/><path class="hc-trace" style="animation-name:hc-k18" d="M395 298.8C401.3 296.4 407.7 305.4 414 309.0"/><path class="hc-trace" style="animation-name:hc-k19" d="M414 309.0C420.3 312.5 426.7 317.1 433 319.8"/><path class="hc-trace" style="animation-name:hc-k20" d="M433 319.8C439.3 322.6 448.8 324.4 452 325.3"/><circle class="hc-sample" style="animation-name:hc-k21" cx="262" cy="326.3" r="2.4"/><circle class="hc-flying" style="animation-name:hc-k22" cx="186" cy="328.0" r="2.4"/><circle class="hc-sample" style="animation-name:hc-k23" cx="281" cy="329.36" r="2.4"/><circle class="hc-flying" style="animation-name:hc-k24" cx="186" cy="328.0" r="2.4"/><circle class="hc-sample" style="animation-name:hc-k25" cx="300" cy="320.52" r="2.4"/><circle class="hc-flying" style="animation-name:hc-k26" cx="186" cy="328.0" r="2.4"/><circle class="hc-sample" style="animation-name:hc-k27" cx="319" cy="300.8" r="2.4"/><circle class="hc-flying" style="animation-name:hc-k28" cx="186" cy="328.0" r="2.4"/><circle class="hc-sample" style="animation-name:hc-k29" cx="338" cy="310.32" r="2.4"/><circle class="hc-flying" style="animation-name:hc-k30" cx="186" cy="328.0" r="2.4"/><circle class="hc-sample" style="animation-name:hc-k31" cx="357" cy="319.16" r="2.4"/><circle class="hc-flying" style="animation-name:hc-k32" cx="186" cy="328.0" r="2.4"/><circle class="hc-sample" style="animation-name:hc-k33" cx="376" cy="323.24" r="2.4"/><circle class="hc-flying" style="animation-name:hc-k34" cx="186" cy="328.0" r="2.4"/><circle class="hc-sample" style="animation-name:hc-k35" cx="395" cy="298.76" r="2.4"/><circle class="hc-flying" style="animation-name:hc-k36" cx="186" cy="328.0" r="2.4"/><circle class="hc-sample" style="animation-name:hc-k37" cx="414" cy="308.96" r="2.4"/><circle class="hc-flying" style="animation-name:hc-k38" cx="186" cy="328.0" r="2.4"/><circle class="hc-sample" style="animation-name:hc-k39" cx="433" cy="319.84" r="2.4"/><circle class="hc-flying" style="animation-name:hc-k40" cx="186" cy="328.0" r="2.4"/><circle class="hc-sample" style="animation-name:hc-k41" cx="452" cy="325.28" r="2.4"/><circle class="hc-flying" style="animation-name:hc-k42" cx="186" cy="328.0" r="2.4"/><text class="hc-muted" style="animation-name:hc-k43" x="262" y="352.0">Event 33 every 1 ms</text><g style="animation-name:hc-k44"><circle class="hc-mark" cx="319" cy="122.0" r="5"/><text class="hc-time" x="319" y="112" text-anchor="middle">12.003</text></g><g style="animation-name:hc-k45"><circle class="hc-mark" cx="395" cy="122.0" r="5"/><text class="hc-time" x="395" y="112" text-anchor="middle">12.007</text></g><g style="animation-name:hc-k46"><circle class="hc-mark" cx="357" cy="225.0" r="5"/><text class="hc-time" x="357" y="215" text-anchor="middle">12.005</text></g><g class="hc-pill" style="animation-name:hc-k47"><rect x="279.8" y="110.0" width="60.4" height="24" rx="12"/><text x="310" y="126.5" text-anchor="middle">Read 0</text></g><g class="hc-pill" style="animation-name:hc-k48"><rect x="109.9" y="110.0" width="112.2" height="24" rx="12"/><text x="166" y="126.5" text-anchor="middle">Read 0 · 1216</text></g><g class="hc-pill" style="animation-name:hc-k49"><rect x="279.8" y="213.0" width="60.4" height="24" rx="12"/><text x="310" y="229.5" text-anchor="middle">Read 0</text></g><g class="hc-pill" style="animation-name:hc-k50"><rect x="109.9" y="213.0" width="112.2" height="24" rx="12"/><text x="166" y="229.5" text-anchor="middle">Read 0 · 1280</text></g><g class="hc-pill" style="animation-name:hc-k51"><rect x="279.8" y="316.0" width="60.4" height="24" rx="12"/><text x="310" y="332.5" text-anchor="middle">Read 0</text></g><g class="hc-pill" style="animation-name:hc-k52"><rect x="109.9" y="316.0" width="112.2" height="24" rx="12"/><text x="166" y="332.5" text-anchor="middle">Read 0 · 1232</text></g><g class="hc-pill" style="animation-name:hc-k53"><rect x="128.4" y="110.0" width="75.2" height="24" rx="12"/><text x="166" y="126.5" text-anchor="middle">Event 32</text></g><g class="hc-pill" style="animation-name:hc-k54"><rect x="128.4" y="110.0" width="75.2" height="24" rx="12"/><text x="166" y="126.5" text-anchor="middle">Event 32</text></g><g class="hc-pill" style="animation-name:hc-k55"><rect x="292.4" y="213.0" width="75.2" height="24" rx="12"/><text x="330" y="229.5" text-anchor="middle">Write 32</text></g><g class="hc-pill" style="animation-name:hc-k56"><rect x="128.4" y="213.0" width="75.2" height="24" rx="12"/><text x="166" y="229.5" text-anchor="middle">Write 32</text></g></svg>
+            <ul class="landing-animation-steps">
+            <li class="hc-step-1">Common registers on every device</li>
+            <li class="hc-step-2">Commands and events streamed to the host</li>
+            <li class="hc-step-3">Same timeline for every device</li>
+            </ul>
+            <label for="landing-animation-pause" class="landing-animation-pause"><span class="landing-animation-when-playing"><span aria-hidden="true">❚❚</span> Pause animation</span><span class="landing-animation-when-paused"><span aria-hidden="true">▶</span> Play animation</span></label>
+            </div>
+        </div>
+        </div>
+
+        <div class="external-links reveal">
+            <a href="https://harp-tech.org/" target="_blank" rel="noopener">Harp documentation ↗</a>
+            <a href="https://github.com/harp-tech" target="_blank" rel="noopener">harp-tech on GitHub ↗</a>
+        </div>
+
+        <div class="devices-cue">
+            <a href="#devices">Harp devices <span class="arrow" aria-hidden="true">↓</span></a>
+        </div>
+    </section>
+
+    <!-- Devices -->
+    <section id="devices">
+        <h2 class="section-title reveal">Devices</h2>
+        <div class="about-text reveal" style="margin-bottom: 2.5rem;">
+            <p>Each Harp board solves one specific problem, such as digital I/O, analog acquisition, audio, illumination, fluid delivery, or clock distribution, so you build a rig from only the boards you need. They all speak the same protocol and share the same clock, so you can mix them freely. You can also build your own: open-source firmware cores for ATxmega and Raspberry Pi Pico microcontrollers already handle the timing, USB communication, and synchronization.</p>
+        </div>
+
+        <div class="harp-device-grid">
+            <a class="harp-device-card reveal" href="https://harp-tech.org/device.behavior/" target="_blank" rel="noopener">
+                <div class="harp-device-thumb"><img src="assets/devices/harp_behavior_v2.0_enclosure.webp" alt="Harp Behavior Board" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'harp-device-thumb-fallback',textContent:'▢'}))"></div>
+                <div class="harp-device-body">
+                    <h3>Harp Behavior Board</h3>
+                    <p>A multi-purpose device that covers the functions most behavior experiments need. Three ports connect nose pokes and other modules, each with a 12V valve output. It also has analog and digital inputs and outputs, drives LEDs and servo motors, triggers cameras, and reads a rotary encoder.</p>
+                    <span class="harp-device-more">Documentation ↗</span>
+                </div>
+            </a>
+            <a class="harp-device-card reveal" href="https://github.com/harp-tech/device.analoginput" target="_blank" rel="noopener">
+                <div class="harp-device-thumb"><img src="assets/devices/harp_analog_input_v1.0_enclosure.webp" alt="Analog Input Board" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'harp-device-thumb-fallback',textContent:'▢'}))"></div>
+                <div class="harp-device-body">
+                    <h3>Analog Input Board</h3>
+                    <p>An analog-to-digital converter that samples up to 4 analog signals simultaneously at 16-bit resolution, with low-noise operation and a ±10V input range on all channels. Used for analog encoders, thermistors, and custom sensors.</p>
+                    <span class="harp-device-more">View on GitHub ↗</span>
+                </div>
+            </a>
+            <a class="harp-device-card reveal" href="https://github.com/harp-tech/device.syringepump" target="_blank" rel="noopener">
+                <div class="harp-device-thumb"><img src="assets/devices/harp_syringe_pump_v1.1_pcb.webp" alt="Pump Board" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'harp-device-thumb-fallback',textContent:'▢'}))"></div>
+                <div class="harp-device-body">
+                    <h3>Pump Board</h3>
+                    <p>Controls the flow of liquid through a syringe by driving a stepper motor. It can also be used as a general stepper motor driver, for pumps, syringes, and valve actuation.</p>
+                    <span class="harp-device-more">View on GitHub ↗</span>
+                </div>
+            </a>
+            <a class="harp-device-card reveal" href="https://github.com/harp-tech/device.loadcells" target="_blank" rel="noopener">
+                <div class="harp-device-thumb"><img src="assets/devices/harp_load_cells_v1.1_enclosure.webp" alt="Load Cells Board" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'harp-device-thumb-fallback',textContent:'▢'}))"></div>
+                <div class="harp-device-body">
+                    <h3>Load Cells Board</h3>
+                    <p>A reader board amplifies, removes offset from, and digitizes up to four load cells. An interface board accepts digital inputs from multiple reader boards and streams them over USB. Used to measure lever-press force and grip strength.</p>
+                    <span class="harp-device-more">View on GitHub ↗</span>
+                </div>
+            </a>
+            <a class="harp-device-card reveal" href="https://github.com/harp-tech/device.rgbarray" target="_blank" rel="noopener">
+                <div class="harp-device-thumb"><img src="assets/devices/harp_rgb_v1.0_enclosure.webp" alt="RGB Illumination Board" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'harp-device-thumb-fallback',textContent:'▢'}))"></div>
+                <div class="harp-device-body">
+                    <h3>RGB Illumination Board</h3>
+                    <p>Controls 2 arrays of RGB LEDs, with up to 32 LEDs per array. Each LED is individually addressable by index, for visual cues or chamber illumination.</p>
+                    <span class="harp-device-more">View on GitHub ↗</span>
+                </div>
+            </a>
+            <a class="harp-device-card reveal" href="https://harp-tech.org/device.soundcard/" target="_blank" rel="noopener">
+                <div class="harp-device-thumb"><img src="assets/devices/harp_soundboard_v2.2_enclosure.webp" alt="Sound Card" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'harp-device-thumb-fallback',textContent:'▢'}))"></div>
+                <div class="harp-device-body">
+                    <h3>Sound Card</h3>
+                    <p>A high-fidelity audio device with two output channels, 24-bit DACs at 192 kHz, and a frequency range up to 80 kHz for ultrasonic stimuli. Sounds are stored on the board and can be triggered by a digital input, so playback starts with low latency.</p>
+                    <span class="harp-device-more">Documentation ↗</span>
+                </div>
+            </a>
+            <a class="harp-device-card reveal" href="https://harp-tech.org/device.soundcard/" target="_blank" rel="noopener">
+                <div class="harp-device-thumb"><img src="assets/devices/harp_audio_amp_v2.0_enclosure.webp" alt="Audio Amplifier" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'harp-device-thumb-fallback',textContent:'▢'}))"></div>
+                <div class="harp-device-body">
+                    <h3>Audio Amplifier</h3>
+                    <p>Achieves low distortion and a high bandwidth response for high-fidelity applications. It drives passive speakers with clean auditory stimuli and is designed to pair with the Sound Card.</p>
+                    <span class="harp-device-more">Documentation ↗</span>
+                </div>
+            </a>
+            <a class="harp-device-card reveal" href="https://github.com/harp-tech/device.clocksynchronizer" target="_blank" rel="noopener">
+                <div class="harp-device-thumb"><img src="assets/devices/harp_clock_sync_v1.1_enclosure.webp" alt="Clock Synchronizer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'harp-device-thumb-fallback',textContent:'▢'}))"></div>
+                <div class="harp-device-body">
+                    <h3>Clock Synchronizer</h3>
+                    <p>Sends the common clock to up to six Harp devices through isolated outputs, so every board's timestamps stay aligned. It can generate the clock itself or work as a repeater, passing on a clock it receives to add more outputs.</p>
+                    <span class="harp-device-more">View on GitHub ↗</span>
+                </div>
+            </a>
+            <a class="harp-device-card reveal" href="https://github.com/harp-tech/device.synchronizer" target="_blank" rel="noopener">
+                <div class="harp-device-thumb"><img src="assets/devices/harp_synchronizer_v1.1_enclosure.webp" alt="Harp Synchronizer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'harp-device-thumb-fallback',textContent:'▢'}))"></div>
+                <div class="harp-device-body">
+                    <h3>Harp Synchronizer</h3>
+                    <p>Timestamps each rising or falling edge across 9 digital input signals, with configurable event-driven or fixed-frequency sampling. Useful when a rig grows past a few boards and needs extra digital inputs.</p>
+                    <span class="harp-device-more">View on GitHub ↗</span>
+                </div>
+            </a>
+
+            <a class="harp-device-card reveal" href="https://fchampalimaud.github.io/hwsw_docs/docs/olfactometer/overview" target="_blank" rel="noopener">
+                <div class="harp-device-thumb"><img src="assets/devices/olfactometer_v1.0.webp" alt="Harp Olfactometer" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'harp-device-thumb-fallback',textContent:'▢'}))"></div>
+                <div class="harp-device-body">
+                    <h3>Harp Olfactometer</h3>
+                    <p>A modular odor delivery system with up to four independent odor channels that can be mixed. Each air flow is regulated in a closed loop from real-time flow readings, and odors are controlled by software or external TTL pulses.</p>
+                    <span class="harp-device-more">Documentation ↗</span>
+                </div>
+            </a>
+
+            <a class="harp-device-card reveal" href="https://fchampalimaud.github.io/hwsw_docs/docs/flypad-controller/overview" target="_blank" rel="noopener">
+                <div class="harp-device-thumb"><img src="assets/devices/harp_flypad_v1.0_enclosure.webp" alt="Harp FlyPAD Controller" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'harp-device-thumb-fallback',textContent:'▢'}))"></div>
+                <div class="harp-device-body">
+                    <h3>Harp FlyPAD Controller</h3>
+                    <p>The acquisition board of the flyPAD system, which monitors feeding behavior in Drosophila. It reads the capacitance sensors of up to 32 arenas at 100 Hz and timestamps every sample with the Harp clock.</p>
+                    <span class="harp-device-more">Documentation ↗</span>
+                </div>
+            </a>
+
+            <a class="harp-device-card reveal" href="https://fchampalimaud.github.io/hwsw_docs/docs/current-driver/overview" target="_blank" rel="noopener">
+                <div class="harp-device-thumb"><img src="assets/devices/harp_current_driver_v2.0_enclosure.webp" alt="Harp Current Driver" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'harp-device-thumb-fallback',textContent:'▢'}))"></div>
+                <div class="harp-device-body">
+                    <h3>Harp Current Driver</h3>
+                    <p>A two-channel precision current source for optogenetic stimulation, driving LEDs with up to 500 mA per channel. The device generates pulse trains and ramps itself, without timing jitter from the computer.</p>
+                    <span class="harp-device-more">Documentation ↗</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; <span id="year">2026</span> Hardware and Software Platform | Champalimaud Foundation</p>
+    </footer>
+
+    <script>
+        // --- "Harp devices" button ---
+        var devicesCue = document.querySelector('.devices-cue');
+        function settleCue() {
+            devicesCue.classList.toggle('settled', devicesCue.getBoundingClientRect().bottom < window.innerHeight - 2);
+        }
+        window.addEventListener('scroll', settleCue, { passive: true });
+        window.addEventListener('resize', settleCue);
+        window.addEventListener('load', settleCue);
+
+        devicesCue.querySelector('a').addEventListener('click', function (e) {
+            var target = document.getElementById('devices');
+            var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            e.preventDefault();
+            target.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+            target.setAttribute('tabindex', '-1');
+            target.focus({ preventScroll: true });
+            history.replaceState(null, '', '#devices');
+        });
+
+        // --- Scroll Reveal Logic (same behavior as index.html) ---
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        window.addEventListener("load", reveal);
+        reveal();   // show the top of the page now, without waiting for every image and video
+
+        // --- Neural Network Canvas Logic (same as index.html) ---
+        // The animated background lives in assets/js/neurons.js
+    </script>
+    <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+    <script src="assets/js/menu.js?v=1" defer></script>
+    <script src="assets/js/neurons.js?v=1" defer></script>
+</body>
+</html>

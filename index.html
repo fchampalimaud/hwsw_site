@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hardware &amp; Software Platform | Champalimaud Foundation</title>
+    <meta name="description" content="Custom electronics, robotics, mechanics and software for research and health, designed and built by the Hardware and Software Platform at the Champalimaud Foundation in Lisbon.">
+    <link rel="icon" type="image/svg+xml" href="assets/cf_logo_only.svg">
+    <link rel="icon" type="image/png" sizes="180x180" href="assets/icon.png">
+    <link rel="apple-touch-icon" href="assets/icon.png">
+    <!-- Preview for shared links. These need the full web address: change it here if the site moves. -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Hardware and Software Platform | Champalimaud Foundation">
+    <meta property="og:description" content="Custom electronics, robotics, mechanics and software for research and health, designed and built by the Hardware and Software Platform at the Champalimaud Foundation in Lisbon.">
+    <meta property="og:url" content="https://fchampalimaud.github.io/hwsw_site/">
+    <meta property="og:image" content="https://fchampalimaud.github.io/hwsw_site/assets/carrousel/platform_film_v5_poster.jpg">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="720">
+    <meta property="og:image:alt" content="A circuit board inside its enclosure, from the platform film">
+    <meta name="twitter:card" content="summary_large_image">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Variables for a Light, Clean Theme */
+        :root {
+            --bg-color: #ffffff;
+            --surface-color: #f8fafc;
+            --primary-accent: #0f172a; /* Slate 900 */
+            --secondary-accent: #475569; /* Slate 600 */
+            --text-main: #0f172a;
+            --text-muted: #475569;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Fixed Canvas Background */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        /* Stylized SVG Logo */
+        .cf-logo {
+            width: 24px;
+            height: 24px;
+        }
+
+        .logo-text {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .logo-text span { color: var(--primary-accent); }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover { color: var(--primary-accent); }
+
+        .nav-item {
+            position: relative; display: flex;
+        }
+
+        .nav-dropdown-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .nav-dropdown-trigger .caret {
+            line-height: 0;
+            font-size: 0.75rem;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-item:hover .nav-dropdown-trigger .caret,
+        .nav-item:focus-within .nav-dropdown-trigger .caret {
+            transform: rotate(180deg);
+        }
+
+        .nav-dropdown {
+            position: absolute;
+            top: calc(100% + 1.25rem);
+            left: 50%;
+            transform: translate(-50%, 8px);
+            display: flex;
+            gap: 2.5rem;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1), 0 0 0 1px rgba(0,0,0,0.03);
+            padding: 0.75rem 1.5rem;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+        }
+
+        .nav-item:hover .nav-dropdown,
+        .nav-item:focus-within .nav-dropdown {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translate(-50%, 0);
+        }
+
+        /* Keeps the menu open while the pointer crosses the gap below the link */
+        .nav-dropdown::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 100%;
+            height: 1.35rem;
+        }
+
+        .nav-dropdown-col {
+            white-space: nowrap;
+        }
+
+        .nav-dropdown-col h4 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--primary-accent);
+            margin-bottom: 0.9rem;
+        }
+
+        .nav-dropdown-col a {
+            position: relative;
+            display: block;
+            width: fit-content; margin: 0 auto;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.4rem 0;
+            transition: color 0.3s ease;
+        }
+
+        .nav-dropdown-col a::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 2px;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-accent), var(--secondary-accent));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.35s ease;
+        }
+
+        .nav-dropdown-col a:hover {
+            color: var(--primary-accent);
+        }
+
+        .nav-dropdown-col a:hover::after {
+            transform: scaleX(1);
+        }
+
+        /* Hero Section */
+        header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 6.5rem 5% 2rem;
+            text-align: center;
+            position: relative;
+            z-index: 1; /* Above canvas */
+        }
+
+        .hero-content {
+            max-width: 1000px;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 4vw, 2.75rem);
+            font-weight: 800;
+            /* room below the letters, or the gradient cuts the bottom of the "g" */
+            padding-bottom: 0.15em;
+            margin-bottom: calc(0.75rem - 0.15em);
+            line-height: 1.1;
+            white-space: nowrap;
+            background: -webkit-linear-gradient(45deg, #0f172a, #64748b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            font-size: 1rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Hero Card Carousel */
+        .hero-carousel {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .hero-carousel-track {
+            display: flex;
+            gap: 2rem;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            padding: 0.5rem 5% 1.5rem;
+            scrollbar-width: none;
+        }
+
+        .hero-carousel-track::-webkit-scrollbar { display: none; }
+
+        .hero-card {
+            --card-scale: 0.86;
+            --card-lift: 0px;
+            flex: 0 0 min(640px, 85vw);
+            scroll-snap-align: center;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.05);
+            opacity: 0.55;
+            transform: scale(var(--card-scale)) translateY(var(--card-lift));
+            transition: transform 0.45s ease, opacity 0.45s ease, box-shadow 0.4s ease;
+        }
+
+        .hero-card.active-card {
+            --card-scale: 1;
+            opacity: 1;
+            z-index: 3;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.06);
+        }
+
+        .hero-card:hover {
+            --card-lift: -8px;
+        }
+
+        .hero-card.hero-card-placeholder {
+            position: relative;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(148, 163, 184, 0.35), transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(15, 23, 42, 0.6), transparent 55%),
+                linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-start;
+            text-align: left;
+            padding: 2rem;
+            aspect-ratio: 16 / 9;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .hero-card-eyebrow {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: rgba(255,255,255,0.65);
+            margin-bottom: 0.75rem;
+        }
+
+        .hero-card-placeholder h3 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 0.6rem;
+            color: #ffffff;
+        }
+
+        .hero-card-placeholder p {
+            color: rgba(255,255,255,0.75);
+            font-size: 0.9rem;
+            max-width: 380px;
+            margin-bottom: 1.25rem;
+        }
+
+        .hero-card-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255,255,255,0.4);
+            padding-bottom: 2px;
+            transition: gap 0.3s ease, border-color 0.3s ease;
+        }
+
+        .hero-card-link:hover {
+            gap: 0.7rem;
+            border-color: #ffffff;
+        }
+
+        /* Image cards: full-bleed photo, dark fade at the bottom, text on top */
+        .hero-card.hero-card-image {
+            background: #0f172a;
+        }
+
+        .hero-card-image .hero-card-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            transition: transform 0.6s ease;
+        }
+
+        .hero-card-image::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: linear-gradient(to top, rgba(2, 6, 23, 0.92) 0%, rgba(2, 6, 23, 0.6) 40%, rgba(2, 6, 23, 0) 72%);
+        }
+
+        .hero-card-image > *:not(.hero-card-bg) {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-card-image p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* The link's ::after covers the whole card, so the entire card is clickable */
+        .hero-card-image > .hero-card-link {
+            position: static;
+        }
+
+        .hero-card-image > .hero-card-link::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+        }
+
+        .hero-card-image:hover .hero-card-bg {
+            transform: scale(1.04);
+        }
+
+        /* Harp card: the photo has its LEDs off; this layer holds only their green light and blinks it */
+        .harp-leds { animation: harp-leds 2s linear infinite; }
+
+        @keyframes harp-leds {
+            0%, 46% { opacity: 1; }
+            50%, 96% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .harp-leds { animation: none; }
+        }
+
+        /* Devices card: LED light patches cut from one picture (9 columns = LED 0-8, rows = the four boards, last row = STATE).
+           Each .led group lights the same LED number on every board at once. */
+        .device-leds .led {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            animation: device-led 3s linear calc(var(--n) * 0.24s) infinite both;
+        }
+
+        .device-leds .led-state { animation: device-state 3s linear infinite; }
+
+        .device-leds b {
+            position: absolute;
+            width: 5.625%;
+            aspect-ratio: 1;
+            background: url("assets/carrousel/card_devices_leds.webp") 0 0 / 900% 500%;
+        }
+
+        @keyframes device-led {
+            0% { opacity: 0; }
+            2.5%, 9% { opacity: 1; }
+            13%, 100% { opacity: 0; }
+        }
+
+        @keyframes device-state {
+            0%, 48% { opacity: 1; }
+            50%, 98% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .device-leds .led { animation: none; opacity: 1; }
+        }
+
+        .video-wrapper img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hero-card-clone {
+            pointer-events: none;
+        }
+
+        .hero-carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .hero-carousel-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: none;
+            padding: 0;
+            background: rgba(15, 23, 42, 0.2);
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+
+        .hero-carousel-dot.active {
+            background: var(--primary-accent);
+            transform: scale(1.3);
+        }
+
+        /* Pause button: stops the videos, the blinking LEDs and the logo strip */
+        .motion-toggle {
+            width: 24px;
+            height: 24px;
+            margin: -8px 0 -8px 0.25rem;
+            padding: 6px;
+            border: none;
+            border-radius: 50%;
+            background: none;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .motion-toggle:hover { color: var(--primary-accent); }
+        .motion-toggle:focus-visible { outline: 2px solid #2563eb; }
+        .motion-toggle svg { display: block; width: 12px; height: 12px; }
+        .motion-toggle .icon-play,
+        .motion-paused .motion-toggle .icon-pause { display: none; }
+        .motion-paused .motion-toggle .icon-play { display: inline; }
+
+        .motion-paused .harp-leds,
+        .motion-paused .device-leds .led,
+        .motion-paused .logo-track { animation-play-state: paused; }
+
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 2;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(0,0,0,0.08);
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            cursor: pointer;
+            color: var(--primary-accent);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+
+        .carousel-btn:hover {
+            background: #ffffff;
+            transform: translateY(-50%) scale(1.08);
+        }
+
+        .carousel-btn.prev { left: -6px; }
+        .carousel-btn.next { right: -6px; }
+
+        @media (max-width: 900px) {
+            .carousel-btn { display: none; }
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            height: 0;
+        }
+
+        .video-wrapper video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            object-fit: cover;
+        }
+
+        /* Capabilities Section */
+        section {
+            padding: 6rem 5%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 4rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .about-text {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            text-align: left;
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            background: #ffffff;
+            padding: 3rem;
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 3rem auto 0;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 2.5rem;
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, var(--primary-accent), var(--secondary-accent));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background: #f8fafc;
+            border-color: rgba(0,0,0,0.1);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.06);
+        }
+
+        .card:hover::before { transform: scaleX(1); }
+
+        .card h3 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary-accent);
+        }
+
+        .card p { color: var(--text-muted); font-size: 0.95rem; }
+
+        /* About: four capability cards in a 2 x 2 grid */
+        #capabilities.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+        @media (max-width: 768px) {
+            #capabilities.grid { grid-template-columns: 1fr; }
+        }
+
+        /* About cards with a photo behind the text */
+        .card.card-photo {
+            isolation: isolate;
+            background: #ffffff;
+            padding-top: 9rem;
+            border: none;
+        }
+
+        .card-photo .card-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+            transition: transform 0.6s ease;
+        }
+
+        .card-photo::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(to top, rgba(255, 255, 255, 0.93) 0%, rgba(255, 255, 255, 0.82) 50%, rgba(255, 255, 255, 0.05) 100%);
+        }
+
+        .card.card-photo { border: 1px solid rgba(0, 0, 0, 0.05); }
+        .card.card-photo:hover { background: #ffffff; }
+        .card-photo:hover .card-bg { transform: scale(1.04); }
+        .card-photo::before { z-index: 1; }
+
+        /* Animation Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Visitors who ask their device for less motion see everything in place */
+        @media (prefers-reduced-motion: reduce) {
+            .reveal { opacity: 1; transform: none; transition: none; }
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 5%;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(to top, rgba(248, 250, 252, 1), transparent);
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.5rem; white-space: normal; }
+            .nav-links { display: none; }
+        }
+
+        /* Contact Section */
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            align-items: stretch;
+        }
+
+        .contact-info {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            display: grid;
+            align-content: end;
+            gap: 1rem;
+            background: #ffffff;
+            padding: 8rem 2rem 1.75rem;
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        }
+
+        /* Photo of the lab behind the contact details, faded to white like the About cards */
+        .contact-info-photo {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 75% 0%;
+            z-index: -2;
+        }
+
+        .contact-info::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            /* Clear at the top so the photo shows, white behind the text */
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 0, rgba(255, 255, 255, 0.86) 8rem, rgba(255, 255, 255, 0.93) 100%);
+        }
+
+        .contact-block h4 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--primary-accent);
+            margin-bottom: 0.3rem;
+        }
+
+        .contact-block p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .contact-block a {
+            color: var(--text-muted);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            transition: color 0.3s ease;
+        }
+
+        .contact-block a:hover { color: var(--primary-accent); }
+
+        .contact-map {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            min-height: 360px;
+        }
+
+        .contact-map iframe {
+            width: 100%;
+            height: 100%;
+            min-height: 360px;
+            display: block;
+            border: 0;
+        }
+
+        /* Contact breakpoints: after the rules above so they take effect */
+        @media (max-width: 768px) {
+            .contact-grid { grid-template-columns: 1fr; gap: 2rem; }
+            .contact-info {
+                padding: 8rem 1.75rem 1.75rem;
+            }
+            .contact-map,
+            .contact-map iframe { min-height: 300px; }
+        }
+
+        /* Contact details in two columns wherever the box is wide enough for the e-mail address */
+        @media (min-width: 1181px), (min-width: 560px) and (max-width: 768px) {
+            .contact-info { grid-template-columns: 1.2fr 1fr; gap: 1.25rem 1rem; }
+        }
+
+        /* Institution Logo Carousel */
+        .logos-section {
+            padding: 1.5rem 0 4rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logos-section .section-title {
+            padding: 0 5%;
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .logo-carousel {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            padding: 1.25rem 0;
+            -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+            mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+        }
+
+        .logo-track {
+            display: flex;
+            align-items: center;
+            width: max-content;
+            gap: 4rem;
+            padding: 0 2rem;
+            animation: scroll-logos 68s linear infinite;
+            will-change: transform;
+        }
+
+        .logo-carousel:hover .logo-track {
+            animation-play-state: paused;
+        }
+
+        .logo-track img {
+            height: 76px;
+            width: auto;
+            max-width: 220px;
+            object-fit: contain;
+            filter: grayscale(55%) opacity(0.75);
+            transition: filter 0.3s ease, transform 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .logo-track img:hover {
+            filter: grayscale(0%) opacity(1);
+            transform: scale(1.08);
+        }
+
+        /* Less motion: the strip stands still and is scrolled by hand */
+        @media (prefers-reduced-motion: reduce) {
+            .logo-carousel { overflow-x: auto; }
+            .logo-track { animation: none; }
+            .logo-track img[aria-hidden] { display: none; }
+        }
+
+        @keyframes scroll-logos {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+    </style>
+    <link rel="stylesheet" href="assets/css/menu.css?v=1">
+    <noscript><style>.reveal { opacity: 1; transform: none; }</style></noscript>
+</head>
+<body>
+
+    <!-- Animated Background Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#" class="brand-container">
+            <img class="cf-logo" src="assets/cf_logo_only.svg" alt="Champalimaud Foundation logo">
+            <span class="logo-text">Hardware and Software Platform</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+            <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="icon-open" d="M2 5h18M2 11h18M2 17h18"/><path class="icon-close" d="M4 4l14 14M18 4L4 18"/></svg>
+        </button>
+        <div class="nav-links" id="nav-links">
+            <div class="nav-item">
+                <a href="harp.html" class="nav-dropdown-trigger" aria-haspopup="true">Harp <span class="caret" aria-hidden="true">▾</span></a>
+                <div class="nav-dropdown">
+                    <div class="nav-dropdown-col">
+                        <a href="harp.html#harp-standard">Harp Standard</a>
+                        <a href="harp.html#devices">Harp Devices</a>
+                    </div>
+                </div>
+            </div>
+            <a href="https://fchampalimaud.github.io/hwsw_docs/" target="_blank" rel="noopener">Docs</a>
+            <a href="#about-us">About</a>
+            <a href="#contact">Contact</a>
+        </div>
+    </nav>
+
+    <!-- Hero / Video Section -->
+    <header id="about">
+        <div class="hero-content reveal">
+            <h1>Engineering the Future of Science</h1>
+            <p class="subtitle">Custom electronics, robotics, mechanics and software for research and health.</p>
+        </div>
+        
+        <!-- Hero Card Carousel: video + highlight cards -->
+        <div class="hero-carousel reveal">
+            <button class="carousel-btn prev" aria-label="Previous card">&#10094;</button>
+            <div class="hero-carousel-track">
+                <!-- Leading clone of the last card, for a seamless backward loop -->
+                <div class="hero-card hero-card-placeholder hero-card-image hero-card-clone" aria-hidden="true">
+                    <img class="hero-card-bg" src="assets/carrousel/card_neurotech_poster.webp" alt="" loading="lazy">
+                    <h3>Neurotechnology</h3>
+                    <p>Engineering tools for rehabilitation, assessment and clinical research.</p>
+                    <span class="hero-card-link">Visit the Warehouse <span class="arrow">&rarr;</span></span>
+                </div>
+
+                <div class="hero-card">
+                    <div class="video-wrapper">
+                        <video autoplay muted loop playsinline preload="auto" data-restart
+                               poster="assets/carrousel/platform_film_v5_poster.jpg?v=1"
+                               title="From design to deployment: how the Hardware and Software Platform builds tools for research">
+                            <source src="assets/carrousel/platform_film_v5b_phone.mp4?v=1" type="video/mp4" media="(max-width: 768px)">
+                            <source src="assets/carrousel/platform_film_v5b_720p_av1.mp4?v=1" type='video/mp4; codecs="av01.0.05M.10"'>
+                            <source src="assets/carrousel/platform_film_v5b_720p.mp4?v=1" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+
+                <div class="hero-card hero-card-placeholder hero-card-image">
+                    <img class="hero-card-bg" src="assets/carrousel/card_harp_leds_off.webp" alt="A stack of Harp devices wired together, status LEDs lit" loading="lazy">
+                    <img class="hero-card-bg harp-leds" src="assets/carrousel/card_harp_leds.webp" alt="" aria-hidden="true" loading="lazy">
+                    <h3>Harp</h3>
+                    <p>Open-source, timestamped and synchronized standard.</p>
+                    <a href="harp.html" class="hero-card-link">Explore Harp <span class="arrow">&rarr;</span></a>
+                </div>
+
+                <div class="hero-card hero-card-placeholder hero-card-image">
+                    <img class="hero-card-bg" src="assets/carrousel/card_devices_lit.webp" alt="Rows of assembled circuit boards with BNC connectors" loading="lazy">
+                    <div class="hero-card-bg device-leds" aria-hidden="true">
+                        <span class="led led-state"><b style="left:30.938%;top:61.667%;background-position:0.000% 100.0%"></b><b style="left:16.484%;top:19.861%;background-position:12.500% 100.0%"></b></span>
+                        <span class="led" style="--n:0"><b style="left:36.953%;top:58.611%;background-position:0.000% 0.0%"></b><b style="left:22.188%;top:17.083%;background-position:0.000% 25.0%"></b><b style="left:73.516%;top:10.139%;background-position:0.000% 50.0%"></b><b style="left:91.953%;top:49.028%;background-position:0.000% 75.0%"></b></span>
+                        <span class="led" style="--n:1"><b style="left:37.656%;top:58.056%;background-position:12.500% 0.0%"></b><b style="left:22.891%;top:16.667%;background-position:12.500% 25.0%"></b><b style="left:74.141%;top:9.583%;background-position:12.500% 50.0%"></b><b style="left:92.656%;top:48.472%;background-position:12.500% 75.0%"></b></span>
+                        <span class="led" style="--n:2"><b style="left:38.438%;top:57.500%;background-position:25.000% 0.0%"></b><b style="left:23.594%;top:16.250%;background-position:25.000% 25.0%"></b><b style="left:74.844%;top:9.167%;background-position:25.000% 50.0%"></b><b style="left:93.281%;top:48.056%;background-position:25.000% 75.0%"></b></span>
+                        <span class="led" style="--n:3"><b style="left:39.141%;top:57.083%;background-position:37.500% 0.0%"></b><b style="left:24.297%;top:15.833%;background-position:37.500% 25.0%"></b><b style="left:75.469%;top:8.750%;background-position:37.500% 50.0%"></b><b style="left:93.984%;top:47.500%;background-position:37.500% 75.0%"></b></span>
+                        <span class="led" style="--n:4"><b style="left:39.922%;top:56.528%;background-position:50.000% 0.0%"></b><b style="left:25.078%;top:15.417%;background-position:50.000% 25.0%"></b><b style="left:76.094%;top:8.333%;background-position:50.000% 50.0%"></b><b style="left:94.688%;top:46.944%;background-position:50.000% 75.0%"></b></span>
+                        <span class="led" style="--n:5"><b style="left:40.703%;top:55.972%;background-position:62.500% 0.0%"></b><b style="left:25.781%;top:14.861%;background-position:62.500% 25.0%"></b><b style="left:76.797%;top:7.778%;background-position:62.500% 50.0%"></b><b style="left:95.312%;top:46.528%;background-position:62.500% 75.0%"></b></span>
+                        <span class="led" style="--n:6"><b style="left:41.406%;top:55.556%;background-position:75.000% 0.0%"></b><b style="left:26.484%;top:14.444%;background-position:75.000% 25.0%"></b><b style="left:77.422%;top:7.361%;background-position:75.000% 50.0%"></b><b style="left:96.016%;top:45.972%;background-position:75.000% 75.0%"></b></span>
+                        <span class="led" style="--n:7"><b style="left:42.188%;top:55.000%;background-position:87.500% 0.0%"></b><b style="left:27.188%;top:14.028%;background-position:87.500% 25.0%"></b><b style="left:78.125%;top:6.944%;background-position:87.500% 50.0%"></b><b style="left:96.719%;top:45.417%;background-position:87.500% 75.0%"></b></span>
+                        <span class="led" style="--n:8"><b style="left:42.891%;top:54.444%;background-position:100.000% 0.0%"></b><b style="left:27.969%;top:13.611%;background-position:100.000% 25.0%"></b><b style="left:78.750%;top:6.528%;background-position:100.000% 50.0%"></b><b style="left:97.344%;top:45.000%;background-position:100.000% 75.0%"></b></span>
+                    </div>
+                    <h3>Devices</h3>
+                    <p>Documentation and interfaces for our devices.</p>
+                    <a href="https://fchampalimaud.github.io/hwsw_docs/" class="hero-card-link" target="_blank" rel="noopener">Read the docs <span class="arrow">&rarr;</span></a>
+                </div>
+
+                <div class="hero-card hero-card-placeholder hero-card-image">
+                    <video class="hero-card-bg" autoplay muted loop playsinline preload="metadata"
+                           poster="assets/carrousel/card_neurotech_poster.webp"
+                           title="Live finger-force signals, with the position and orientation of each finger">
+                        <source src="assets/carrousel/card_neurotech.mp4?v=5" type="video/mp4">
+                    </video>
+                    <h3>Neurotechnology</h3>
+                    <p>Engineering tools for rehabilitation, assessment and clinical research.</p>
+                    <a href="https://fchampalimaud.org/centre-restorative-neurotechnology/neurotechnology-warehouse" class="hero-card-link" target="_blank" rel="noopener">Visit the Warehouse <span class="arrow">&rarr;</span></a>
+                </div>
+
+                <!-- Trailing clone of the first (video) card, for a seamless forward loop.
+                     Uses the video's poster still instead of a second live video. -->
+                <div class="hero-card hero-card-clone" aria-hidden="true">
+                    <div class="video-wrapper">
+                        <img src="assets/carrousel/platform_film_v5_poster.jpg?v=1" alt="" loading="lazy">
+                    </div>
+                </div>
+            </div>
+            <button class="carousel-btn next" aria-label="Next card">&#10095;</button>
+            <div class="hero-carousel-dots">
+                <button class="hero-carousel-dot" aria-label="Go to card 1"></button>
+                <button class="hero-carousel-dot" aria-label="Go to card 2"></button>
+                <button class="hero-carousel-dot" aria-label="Go to card 3"></button>
+                <button class="hero-carousel-dot" aria-label="Go to card 4"></button>
+                <button class="motion-toggle" type="button" aria-label="Pause animations">
+                    <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path class="icon-pause" d="M2 1h3v10H2zM7 1h3v10H7z"/><path class="icon-play" d="M2 1l9 5-9 5z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Institutions Using Our Platform -->
+    <section class="logos-section">
+        <h2 class="section-title reveal">Trusted by Researchers Worldwide</h2>
+        <div class="logo-carousel reveal">
+            <div class="logo-track">
+                <img src="assets/logos/small/logo_01.webp" decoding="async" alt="iMM Lisboa">
+                <img src="assets/logos/small/logo_02.webp" decoding="async" alt="Champalimaud Foundation">
+                <img src="assets/logos/small/logo_03.webp" decoding="async" alt="Sainsbury Wellcome Centre">
+                <img src="assets/logos/small/logo_04.webp" decoding="async" alt="ICVS">
+                <img src="assets/logos/small/logo_05.webp" decoding="async" alt="University of Yamanashi">
+                <img src="assets/logos/small/logo_06.webp" decoding="async" alt="NYU Langone Medical Center">
+                <img src="assets/logos/small/logo_07.webp" decoding="async" alt="University of Washington">
+                <img src="assets/logos/small/logo_08.webp" decoding="async" alt="Hebrew University of Jerusalem">
+                <img src="assets/logos/small/logo_09.webp" decoding="async" alt="Instituto de Neurociencias">
+                <img src="assets/logos/small/logo_10.webp" decoding="async" alt="University of Birmingham">
+                <img src="assets/logos/small/logo_11.webp" decoding="async" alt="HHMI">
+                <img src="assets/logos/small/logo_12.webp" decoding="async" alt="Trinity College Dublin">
+                <img src="assets/logos/small/logo_13.webp" decoding="async" alt="University of Michigan">
+                <img src="assets/logos/small/logo_14.webp" decoding="async" alt="Istituto Italiano di Tecnologia">
+                <img src="assets/logos/small/logo_15.webp" decoding="async" alt="UNAM">
+                <img src="assets/logos/small/logo_16.webp" decoding="async" alt="University of Minho">
+                <img src="assets/logos/small/logo_17.webp" decoding="async" alt="Universität Basel">
+                <img src="assets/logos/small/logo_18.webp" decoding="async" alt="Indiana University">
+                <img src="assets/logos/small/logo_19.webp" decoding="async" alt="University Hospital Würzburg">
+                <img src="assets/logos/small/logo_20.webp" decoding="async" alt="Max Planck Institute for Biological Intelligence">
+                <img src="assets/logos/small/logo_21.webp" decoding="async" alt="Johns Hopkins University">
+                <img src="assets/logos/small/logo_22.webp" decoding="async" alt="Zuckerman Institute">
+                <img src="assets/logos/small/logo_23.webp" decoding="async" alt="UCL">
+                <img src="assets/logos/small/logo_24.webp" decoding="async" alt="Universitätsklinikum Bonn">
+                <img src="assets/logos/small/logo_25.webp" decoding="async" alt="Francis Crick Institute">
+                <img src="assets/logos/small/logo_26.webp" decoding="async" alt="University of Cambridge">
+                <img src="assets/logos/small/logo_27.webp" decoding="async" alt="École Normale Supérieure">
+                <img src="assets/logos/small/logo_28.webp" decoding="async" alt="Heidelberg University">
+                <img src="assets/logos/small/logo_29.webp" decoding="async" alt="Imperial College London">
+                <img src="assets/logos/small/logo_30.webp" decoding="async" alt="Universidade da Coruña">
+                <img src="assets/logos/small/logo_31.webp" decoding="async" alt="University of Oxford">
+                <img src="assets/logos/small/logo_32.webp" decoding="async" alt="Universitat Internacional de Catalunya">
+                <img src="assets/logos/small/logo_33.webp" decoding="async" alt="CNRS">
+                <img src="assets/logos/small/logo_34.webp" decoding="async" alt="Children's National Hospital">
+                <img src="assets/logos/small/logo_35.webp" decoding="async" alt="Justus Liebig University Giessen">
+                <img src="assets/logos/small/logo_36.webp" decoding="async" alt="Johannes Gutenberg University Mainz">
+                <img src="assets/logos/small/logo_37.webp" decoding="async" alt="Northumbria University">
+                <img src="assets/logos/small/logo_38.webp" decoding="async" alt="University of Agder">
+                <img src="assets/logos/small/logo_39.webp" decoding="async" alt="Universidade de Aveiro">
+
+                <!-- Duplicate set (aria-hidden) so the strip loops seamlessly -->
+                <img src="assets/logos/small/logo_01.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_02.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_03.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_04.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_05.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_06.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_07.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_08.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_09.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_10.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_11.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_12.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_13.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_14.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_15.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_16.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_17.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_18.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_19.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_20.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_21.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_22.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_23.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_24.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_25.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_26.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_27.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_28.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_29.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_30.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_31.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_32.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_33.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_34.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_35.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_36.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_37.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_38.webp" decoding="async" alt="" aria-hidden="true">
+                <img src="assets/logos/small/logo_39.webp" decoding="async" alt="" aria-hidden="true">
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about-us">
+        <h2 class="section-title reveal">About</h2>
+        <div class="about-text reveal">
+            <p>The Hardware and Software platform supports scientific and technological innovation at the Champalimaud Foundation by providing expertise in the design and development of new applications in electronic, robotic, software, and mechanical engineering. Our multidisciplinary team collaborates closely with researchers and clinicians to create technological solutions for advanced research and health services.</p>
+            <p>We offer comprehensive hardware and software development services, covering requirement analysis, design, development, implementation, validation, and testing. Additionally, we contribute to open-source projects and share developments with the broader research community.</p>
+        </div>
+        <div class="grid" id="capabilities">
+
+            <div class="card card-photo reveal">
+                <img class="card-bg" src="assets/about/about_electronics.webp" alt="Hand-soldering components onto a circuit board" loading="lazy">
+                <h3>Electronics</h3>
+                <p>Custom PCB design, assembly, and testing. We build embedded systems for complex experiments, with low-latency data acquisition, precise synchronization, and analog, mixed-signal, and radiofrequency design.</p>
+            </div>
+
+            <div class="card card-photo reveal">
+                <img class="card-bg" src="assets/about/about_mechanics.webp" alt="Acrylic syringe pumps built in the workshop" loading="lazy">
+                <h3>Mechanics</h3>
+                <p>Advanced CAD design, rapid 3D printing, and precise CNC machining. We create custom enclosures, structural rigs, and ultra-lightweight, ergonomic devices for a wide range of applications.</p>
+            </div>
+
+            <div class="card card-photo reveal">
+                <img class="card-bg" src="assets/about/about_software.webp" alt="Live finger-force plots in one of our applications" loading="lazy">
+                <h3>Software</h3>
+                <p>Firmware and software development, communication protocols, and GUI applications. Our tools seamlessly integrate with our devices and with industry standards like Bonsai and Python, empowering researchers with accessible open-source code.</p>
+            </div>
+
+            <div class="card card-photo reveal">
+                <img class="card-bg" src="assets/about/about_robotics.webp" style="object-position: 45% 10%;" alt="Assembling a robot with the Champalimaud logo on its body" loading="lazy">
+                <h3>Robotics</h3>
+                <p>Robots and robotic systems from concept to working prototype: mechanical design, actuation, embedded control, and the software that brings them to life in the lab and beyond.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact">
+        <h2 class="section-title reveal">Contact</h2>
+        <div class="contact-grid reveal">
+            <div class="contact-info">
+                <img class="contact-info-photo" src="assets/contact/platform_lab.webp" alt="Our lab, with the Hardware and Software Platform sign" width="960" height="1069" loading="lazy" decoding="async">
+                <div class="contact-block">
+                    <h4>Sites</h4>
+                    <p>Champalimaud Foundation: <a href="http://www.fchampalimaud.org" target="_blank" rel="noopener">www.fchampalimaud.org</a></p>
+                </div>
+                <div class="contact-block">
+                    <h4>E-mail</h4>
+                    <p>For general inquiries: <a href="mailto:hardware@research.fchampalimaud.org">hardware@<wbr>research.fchampalimaud.org</a></p>
+                </div>
+                <div class="contact-block">
+                    <h4>Address</h4>
+                    <p>
+                        Champalimaud Foundation<br>
+                        Hardware and Software Platform<br>
+                        Avenida Brasília<br>
+                        1400-038 Lisbon<br>
+                        PORTUGAL
+                    </p>
+                </div>
+                <div class="contact-block">
+                    <h4>VAT</h4>
+                    <p>PT507131827</p>
+                </div>
+            </div>
+            <div class="contact-map">
+                <iframe
+                    src="https://www.google.com/maps?q=Champalimaud+Centre+for+the+Unknown,+Avenida+Bras%C3%ADlia,+1400-038+Lisboa,+Portugal&output=embed"
+                    allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                    title="Map showing the Champalimaud Foundation in Lisbon">
+                </iframe>
+            </div>
+        </div>
+    </section>
+
+
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; <span id="year">2026</span> Hardware and Software Platform | Champalimaud Foundation</p>
+    </footer>
+
+    <!-- Interactive JavaScript -->
+    <script>
+        // --- 1. Scroll Reveal Logic ---
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        window.addEventListener("load", reveal);
+        reveal();   // show the top of the page now, without waiting for every image and video
+
+
+        // --- 1b. Hero Carousel Controls ---
+        // The track holds [clone-of-last, real-0, real-1, real-2, clone-of-first].
+        // The clones let "next" from the last real card and "prev" from the first
+        // real card glide seamlessly past the edge; once the glide settles on a
+        // clone we jump (instantly, no animation) to the matching real card, which
+        // is invisible because the clone looks identical to it.
+        (function () {
+            var track = document.querySelector(".hero-carousel-track");
+            var prevBtn = document.querySelector(".carousel-btn.prev");
+            var nextBtn = document.querySelector(".carousel-btn.next");
+            var allCards = document.querySelectorAll(".hero-carousel-track .hero-card");
+            var dots = document.querySelectorAll(".hero-carousel-dot");
+            if (!track || !prevBtn || !nextBtn || allCards.length < 3) return;
+
+            // Videos start paused for visitors who ask their device for less motion
+            var lessMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            var motionBtn = document.querySelector(".motion-toggle");
+            var videos = track.querySelectorAll("video");
+            var paused = false;
+
+            function playVideo(v) {
+                var p = v.play();
+                if (p && p.catch) p.catch(function () {});
+            }
+
+            function setPaused(value) {
+                paused = value;
+                document.body.classList.toggle("motion-paused", paused);
+                motionBtn.setAttribute("aria-label", paused ? "Play animations" : "Pause animations");
+                videos.forEach(function (v) { if (paused) v.pause(); else playVideo(v); });
+            }
+
+            motionBtn.addEventListener("click", function () { setPaused(!paused); });
+            if (lessMotion) {
+                videos.forEach(function (v) { v.removeAttribute("autoplay"); v.load(); });   // back to the still picture
+                setPaused(true);
+            }
+
+            var lastAllIndex = allCards.length - 1;
+            var firstRealIndex = 1;
+            var lastRealIndex = lastAllIndex - 1;
+
+            function getCurrentIndex() {
+                var trackRect = track.getBoundingClientRect();
+                var centerX = trackRect.left + trackRect.width / 2;
+                var closestIndex = 0;
+                var closestDist = Infinity;
+                allCards.forEach(function (card, i) {
+                    var r = card.getBoundingClientRect();
+                    var dist = Math.abs((r.left + r.width / 2) - centerX);
+                    if (dist < closestDist) {
+                        closestDist = dist;
+                        closestIndex = i;
+                    }
+                });
+                return closestIndex;
+            }
+
+            function goToCard(index, instant) {
+                var clamped = Math.max(0, Math.min(lastAllIndex, index));
+                // Scroll only the track (not scrollIntoView, which also moves the page and breaks links to #about-us and #contact)
+                var c = allCards[clamped].getBoundingClientRect();
+                var t = track.getBoundingClientRect();
+                track.scrollTo({ left: track.scrollLeft + (c.left + c.width / 2) - (t.left + t.width / 2), behavior: instant || lessMotion ? "auto" : "smooth" });
+            }
+
+            prevBtn.addEventListener("click", function () { goToCard(getCurrentIndex() - 1); });
+            nextBtn.addEventListener("click", function () { goToCard(getCurrentIndex() + 1); });
+
+            function updateActiveState(allIndex) {
+                var realIndex = allIndex - 1;
+                dots.forEach(function (dot, i) {
+                    dot.classList.toggle("active", i === realIndex);
+                });
+                allCards.forEach(function (card, i) {
+                    var wasActive = card.classList.contains("active-card");
+                    card.classList.toggle("active-card", i === allIndex);
+                    // Story videos (data-restart) start from the top each time their card comes into view
+                    var v = card.querySelector("video[data-restart]");
+                    if (v && i === allIndex && !wasActive && !paused) {
+                        v.currentTime = 0;
+                        playVideo(v);
+                    }
+                });
+            }
+
+            function settle() {
+                var idx = getCurrentIndex();
+                if (idx === 0) {
+                    goToCard(lastRealIndex, true);
+                    idx = lastRealIndex;
+                } else if (idx === lastAllIndex) {
+                    goToCard(firstRealIndex, true);
+                    idx = firstRealIndex;
+                }
+                updateActiveState(idx);
+            }
+
+            var scrollTimeout;
+            track.addEventListener("scroll", function () {
+                clearTimeout(scrollTimeout);
+                scrollTimeout = setTimeout(settle, 80);
+            });
+
+            dots.forEach(function (dot, i) {
+                dot.addEventListener("click", function () {
+                    goToCard(i + 1);
+                });
+            });
+
+            // Open on the first card (the platform video)
+            function centerFirstCard() {
+                goToCard(firstRealIndex, true);
+                updateActiveState(firstRealIndex);
+            }
+            centerFirstCard();
+            window.addEventListener("load", settle);   // not back to card 1: the visitor may have moved on already
+        })();
+
+
+        // --- 2. Neural Network Canvas Logic ---
+        // The animated background lives in assets/js/neurons.js
+    </script>
+    <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+    <script src="assets/js/menu.js?v=1" defer></script>
+    <script src="assets/js/neurons.js?v=1" defer></script>
+</body>
+</html>
